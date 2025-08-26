@@ -1,0 +1,115 @@
+﻿@model IEnumerable<RentAVehicle.Models.Vehicle>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Araç Listesi";
+}
+
+<style>
+    .vehicle-card {
+        border: none;
+        border-radius: 1rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .vehicle-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+    .card-img-top {
+        border-radius: 1rem 1rem 0 0;
+        height: 220px;
+        object-fit: cover;
+    }
+
+    .card-body h5 {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .price-badge {
+        background-color: #28a745;
+        color: #fff;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+
+    .info-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 1rem;
+    }
+
+        .info-list li {
+            margin-bottom: 0.5rem;
+            color: #555;
+        }
+
+    .btn-rent {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        border: none;
+        color: white;
+        font-weight: bold;
+        transition: transform 0.2s ease;
+    }
+
+        .btn-rent:hover {
+            transform: scale(1.03);
+        }
+</style>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">
+        <i class="fas fa-car me-2"></i> Kiralık Araçlar
+    </h2>
+
+    <div class="row">
+        @foreach (var vehicle in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card vehicle-card shadow-sm h-100">
+                    <img src="@vehicle.ImagePath" class="card-img-top" alt="@vehicle.Brand @vehicle.Model" />
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">@vehicle.Brand @vehicle.Model</h5>
+                        <ul class="info-list">
+                            <li><i class="fas fa-tachometer-alt me-2"></i> Plaka: @vehicle.PlateNumber</li>
+                            <li><i class="fas fa-gas-pump me-2"></i> Yakıt: @vehicle.FuelType</li>
+                       
+                        </ul>
+
+                        <div class="mt-auto d-flex justify-content-between align-items-center mb-3">
+                            <span class="price-badge">@vehicle.DailyFee ₺</span>
+                            <a asp-controller="Vehicle" asp-action="Details" asp-route-id="@vehicle.Id" class="btn btn-outline-secondary btn-sm">Detaylar</a>
+                        </div>
+
+                        @if (Context.Session.GetInt32("CustomerId") != null)
+                        {
+                            <a class="btn btn-rent w-100"
+                               asp-controller="Rental"
+                               asp-action="Create"
+                               asp-route-vehicleId="@vehicle.Id">
+                                Kirala
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Customer"
+                               asp-action="Login"
+                               asp-route-returnUrl="@Url.Action("Create", "Rental", new { vehicleId = vehicle.Id })"
+                               class="btn btn-outline-info w-100">
+                                Giriş Yaparak Kirala
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

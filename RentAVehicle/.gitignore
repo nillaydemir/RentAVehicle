@@ -1,0 +1,6 @@
+﻿# Visual Studio cache ve build dosyalarını ignore et
+.vs/
+bin/
+obj/
+*.user
+*.suo

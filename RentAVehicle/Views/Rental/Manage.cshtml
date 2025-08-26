@@ -1,0 +1,196 @@
+﻿@model RentAVehicle.Models.Rental
+
+@{
+    ViewData["Title"] = "Kiralama Yönetimi";
+}
+
+<style>
+    .manage-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        background-color: #ffffff;
+    }
+
+    .info-list {
+        list-style: none;
+        padding-left: 0;
+        margin-bottom: 2rem;
+    }
+
+        .info-list li {
+            margin-bottom: 0.75rem;
+            font-size: 1.1em;
+            color: #555;
+        }
+
+        .info-list i {
+            color: #007bff;
+            width: 25px;
+            text-align: center;
+        }
+
+    .price-badge {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: bold;
+        font-size: 1.2em;
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .update-button {
+        background: linear-gradient(90deg, #28a745, #20c997);
+        border: none;
+        color: white;
+        font-weight: bold;
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        transition: transform 0.3s ease;
+    }
+
+        .update-button:hover {
+            transform: scale(1.03);
+        }
+
+    .cancel-button {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+        font-weight: bold;
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        transition: transform 0.3s ease;
+    }
+
+        .cancel-button:hover {
+            background-color: #c82333;
+            transform: scale(1.03);
+        }
+</style>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">
+        <i class="fas fa-tools me-2"></i> Kiralama Yönetimi
+    </h2>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card manage-card p-4">
+        <div class="row">
+            <div class="col-md-6 border-end pe-4">
+                <h4 class="fw-bold mb-4">Kiralama Detayları</h4>
+                <ul class="info-list">
+                    <li>
+                        <i class="fas fa-car me-2"></i>
+                        <strong>Araç:</strong> @Model.Vehicle.Brand @Model.Vehicle.Model
+                        <br />
+                        <span class="ms-4 ps-3 text-muted small">@Model.Vehicle.PlateNumber</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-calendar-check me-2"></i>
+                        <strong>Başlangıç Tarihi:</strong> @Model.StartDate.ToShortDateString()
+                    </li>
+                    <li>
+                        <i class="fas fa-calendar-times me-2"></i>
+                        <strong>Bitiş Tarihi:</strong> @Model.EndDate.ToShortDateString()
+                    </li>
+                </ul>
+                <div class="text-center text-md-start">
+                    <span class="price-badge">Toplam Ücret: @Model.TotalFee ₺</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 ps-4">
+                <h4 class="fw-bold mb-4">İşlemler</h4>
+
+                <!-- Tarih Güncelleme -->
+                <div class="mb-4">
+                    <button type="button" class="btn btn-success w-100 update-button"
+                            data-bs-toggle="modal" data-bs-target="#updateModal">
+                        <i class="fas fa-sync-alt me-2"></i> Tarihi Güncelle
+                    </button>
+                </div>
+
+                <!-- İptal Et -->
+                @if (Model.StartDate > DateTime.Today)
+                {
+                    
+                    <button type="button" class="btn btn-danger w-100 cancel-button"
+                            data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="fas fa-times-circle me-2"></i> Kiralamayı İptal Et
+                    </button>
+                    <div class="alert alert-danger text-center mt-4">
+                        <i class="fas fa-exclamation-circle me-2"></i> Kiralamanız henüz başlamadığı için rezervasyonunuzu iptal edebilirsiniz.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tarih Güncelleme Modal -->
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="updateModalLabel">Tarihi Güncelleme Onayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <form asp-action="UpdateEndDate" method="post" id="updateForm">
+                <div class="modal-body">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <label for="newEndDate" class="form-label">Yeni Bitiş Tarihi Seçin</label>
+                    <input type="date" name="newEndDate" class="form-control form-control-lg"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           value="@Model.EndDate.ToString("yyyy-MM-dd")" required />
+                    <p class="mt-3 text-muted">Seçtiğiniz tarih ile kiralama güncellenecek. Onaylıyor musunuz?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-success">Onayla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- İptal Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="cancelModalLabel">Kiralama İptali</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                Kiralamayı iptal etmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+            </div>
+            <div class="modal-footer">
+                <form asp-action="Cancel" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-danger">Onayla</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

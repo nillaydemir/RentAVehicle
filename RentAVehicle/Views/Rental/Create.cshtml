@@ -1,0 +1,261 @@
+﻿@* @* @model RentAVehicle.ViewModels.RentalViewModel
+
+@{
+
+
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">
+        <i class="fas fa-car-side me-2"></i> Araç Kirala
+    </h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card rental-card p-4">
+        <div class="row">
+            <div class="col-md-6 border-end pe-4">
+                <h4 class="fw-bold mb-4">Kiralanacak Araç</h4>
+                <div class="text-center mb-3">
+                    <img src="@Model.Vehicle.ImagePath" class="img-fluid rounded shadow" alt="@Model.Vehicle.Brand @Model.Vehicle.Model" style="max-height: 250px; object-fit: contain;">
+                </div>
+                <h5 class="text-center fw-bold text-primary">@Model.Vehicle.Brand @Model.Vehicle.Model</h5>
+                <ul class="info-list">
+                    <li><i class="fas fa-id-card me-2"></i> <strong>Plaka:</strong> @Model.Vehicle.PlateNumber</li>
+                    <li><i class="fas fa-gas-pump me-2"></i> <strong>Yakıt Tipi:</strong> @Model.Vehicle.FuelType</li>
+                    <li><i class="fas fa-lira-sign me-2"></i> <strong>Günlük Ücret:</strong> @Model.DailyFee ₺</li>
+                </ul>
+            </div>
+
+            <div class="col-md-6 ps-4">
+                <h4 class="fw-bold mb-4">Kiralama Tarihlerini Seçin</h4>
+                <form asp-action="Create" method="post" id="rentalForm">
+                    <input type="hidden" asp-for="VehicleId" />
+                    <input type="hidden" asp-for="DailyFee" />
+
+                    <div class="mb-3">
+                        <label for="StartDate" class="form-label">Başlangıç Tarihi</label>
+                        <input asp-for="StartDate" class="form-control form-control-lg" type="date" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="EndDate" class="form-label">Bitiş Tarihi</label>
+                        <input asp-for="EndDate" class="form-control form-control-lg" type="date" required />
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0">Toplam Ücret:</h5>
+                        <span class="price-badge" id="totalFeeDisplay">0 ₺</span>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="button" class="btn btn-primary rent-button w-75" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                            <i class="fas fa-check-circle me-2"></i> Kiralamayı Tamamla
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalLabel">Kiralamayı Onayla</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Kiralamayı tamamlamak istediğinizden emin misiniz? Bu işlem geri alınamaz.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal Et</button>
+                <button type="button" class="btn btn-primary" id="confirmRentButton">Kiralamayı Onayla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const startDateInput = document.getElementById('StartDate');
+            const endDateInput = document.getElementById('EndDate');
+            const dailyFee = parseFloat(document.getElementById('DailyFee').value);
+            const totalFeeDisplay = document.getElementById('totalFeeDisplay');
+            const confirmRentButton = document.getElementById('confirmRentButton');
+            const rentalForm = document.getElementById('rentalForm');
+
+            // Başlangıç tarihi için bugünü minimum tarih olarak belirle
+            const today = new Date().toISOString().split('T')[0];
+            startDateInput.setAttribute('min', today);
+
+            function calculateTotalFee() {
+                const startDate = new Date(startDateInput.value);
+                const endDate = new Date(endDateInput.value);
+
+                if (startDate && endDate && startDate <= endDate) {
+                    const timeDiff = endDate.getTime() - startDate.getTime();
+                    const dayCount = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+                    const totalFee = dayCount * dailyFee;
+                    totalFeeDisplay.textContent = `${totalFee} ₺`;
+                } else {
+                    totalFeeDisplay.textContent = '0 ₺';
+                }
+            }
+
+            // Tarih inputlarına olay dinleyicileri ekle
+            startDateInput.addEventListener('change', function() {
+                endDateInput.setAttribute('min', startDateInput.value);
+                calculateTotalFee();
+            });
+
+            endDateInput.addEventListener('change', calculateTotalFee);
+
+            // Modal'daki onay butonuna tıklama olayı ekle
+            confirmRentButton.addEventListener('click', function() {
+                // Formu gönder
+                rentalForm.submit();
+            });
+        });
+    </script>
+}*@
+
+@model RentAVehicle.ViewModels.RentalViewModel
+
+@{
+    ViewData["Title"] = "Araç Kirala";
+}
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">
+        <i class="fas fa-car-side me-2"></i> Araç Kirala
+    </h2>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card rental-card p-4">
+        <div class="row">
+            <div class="col-md-6 border-end pe-4">
+                <h4 class="fw-bold mb-4">Kiralanacak Araç</h4>
+                <div class="text-center mb-3">
+                    <img src="@Model.Vehicle.ImagePath" class="img-fluid rounded shadow"
+                         alt="@Model.Vehicle.Brand @Model.Vehicle.Model"
+                         style="max-height: 250px; object-fit: contain;">
+                </div>
+                <h5 class="text-center fw-bold text-primary">@Model.Vehicle.Brand @Model.Vehicle.Model</h5>
+                <ul class="info-list">
+                    <li><i class="fas fa-id-card me-2"></i> <strong>Plaka:</strong> @Model.Vehicle.PlateNumber</li>
+                    <li><i class="fas fa-gas-pump me-2"></i> <strong>Yakıt Tipi:</strong> @Model.Vehicle.FuelType</li>
+                    <li><i class="fas fa-lira-sign me-2"></i> <strong>Günlük Ücret:</strong> @Model.DailyFee ₺</li>
+                </ul>
+            </div>
+
+            <div class="col-md-6 ps-4">
+                <h4 class="fw-bold mb-4">Kiralama Tarihlerini Seçin</h4>
+                <form asp-action="Create" method="post" id="rentalForm">
+                    <input type="hidden" asp-for="VehicleId" />
+                    <input type="hidden" asp-for="DailyFee" />
+
+                    <div class="mb-3">
+                        <label asp-for="StartDate" class="form-label"></label>
+                        <input asp-for="StartDate" class="form-control form-control-lg" type="date" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="EndDate" class="form-label"></label>
+                        <input asp-for="EndDate" class="form-control form-control-lg" type="date" required />
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="mb-0">Toplam Ücret:</h5>
+                       
+                        <span class="price-badge" id="totalFeeDisplay">0 ₺</span>
+                    </div>
+
+                    <div class="text-center">
+                        <!-- Direkt submit -->
+                        <button type="submit" class="btn btn-primary rent-button w-75">
+                            <i class="fas fa-check-circle me-2"></i> Kiralamayı Tamamla
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const startDateInput = document.getElementById('StartDate');
+            const endDateInput = document.getElementById('EndDate');
+            const dailyFee = parseFloat(document.getElementById('DailyFee').value);
+            const totalFeeDisplay = document.getElementById('totalFeeDisplay');
+
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            startDateInput.setAttribute('min', todayStr);
+
+            function calculateTotalFee() {
+                const startDate = new Date(startDateInput.value);
+                const endDate = new Date(endDateInput.value);
+
+                if (startDate && endDate && startDate <= endDate) {
+                    const dayCount = Math.ceil((endDate - startDate) / (1000 * 3600 * 24)) + 1;
+
+                    // Eğer start = bugün ve end = yarın ise özel kontrol
+                    const tomorrow = new Date(today);
+                    tomorrow.setDate(today.getDate() + 1);
+
+                    if (startDate.toDateString() === today.toDateString() &&
+                        endDate.toDateString() === tomorrow.toDateString()) {
+                        totalFeeDisplay.textContent = `${2 * dailyFee} ₺`;
+                    } else {
+                        const totalFee = dayCount * dailyFee;
+                        totalFeeDisplay.textContent = `${totalFee} ₺`;
+                    }
+                } else {
+                    totalFeeDisplay.textContent = `${dailyFee} ₺`;
+                }
+            }
+
+            // İlk yüklemede hesapla
+            calculateTotalFee();
+
+            // Tarih değiştikçe hesapla
+            startDateInput.addEventListener('change', function () {
+                endDateInput.setAttribute('min', startDateInput.value);
+                calculateTotalFee();
+            });
+            endDateInput.addEventListener('change', calculateTotalFee);
+        });
+    </script>
+}
+

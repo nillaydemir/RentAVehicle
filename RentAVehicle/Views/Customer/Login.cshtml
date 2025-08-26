@@ -1,0 +1,105 @@
+﻿<style>
+    body {
+        background: #f8f9fa;
+    }
+
+    .login-card {
+        background: #ffffff;
+        border-radius: 1rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        padding: 2.5rem;
+    }
+
+    .form-control {
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .btn-primary-custom {
+        background-color: #007bff;
+        border-color: #007bff;
+        border-radius: 0.5rem;
+        padding: 0.75rem 1rem;
+        font-weight: bold;
+        transition: background-color 0.3s ease, transform 0.3s ease;
+    }
+
+        .btn-primary-custom:hover {
+            background-color: #0056b3;
+            border-color: #004085;
+            transform: translateY(-2px);
+        }
+
+    .register-link {
+        color: #007bff;
+        font-weight: bold;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+        .register-link:hover {
+            color: #0056b3;
+        }
+
+    .login-icon {
+        color: #007bff;
+    }
+
+    .input-group-text {
+        background-color: #e9ecef;
+        border-right: none;
+        border-radius: 0.5rem 0 0 0.5rem;
+    }
+
+</style>
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card login-card">
+                <div class="card-body">
+                    <h3 class="card-title text-center mb-4">
+                        <i class="fas fa-lock login-icon me-2"></i> Giriş Yap
+                    </h3>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    <form method="post">
+                        <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">E-posta</label>
+                            <input type="email" id="email" name="email" class="form-control" required />
+                        </div>
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Şifre</label>
+                            <input type="password" id="password" name="password" class="form-control" required />
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100">
+                            Giriş Yap
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <span>Hesabın yok mu?</span>
+                        <a asp-controller="Customer"
+                           asp-action="Register"
+                           asp-route-returnUrl="@ViewData["ReturnUrl"]"
+                           class="register-link">
+                            Kayıt Ol
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

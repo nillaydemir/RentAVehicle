@@ -1,0 +1,132 @@
+﻿
+@{
+    ViewData["Title"] = "Kiralama Başarılı";
+}
+
+<style>
+    .success-card {
+        border: none;
+        border-radius: 1.5rem;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        background-color: #ffffff;
+    }
+
+    .success-icon {
+        color: #28a745;
+        font-size: 5rem;
+        animation: scaleIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    }
+
+    .info-list-item {
+        background-color: #f8f9fa;
+        border-radius: 0.75rem;
+        margin-bottom: 0.75rem;
+        padding: 1rem 1.5rem;
+    }
+
+        .info-list-item i {
+            color: #007bff;
+            font-size: 1.25rem;
+            margin-right: 1rem;
+        }
+
+    .primary-btn {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        border: none;
+        font-weight: bold;
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        transition: transform 0.3s ease;
+    }
+
+        .primary-btn:hover {
+            transform: scale(1.03);
+        }
+
+    .secondary-btn {
+        border: 2px solid #6c757d;
+        color: #6c757d;
+        font-weight: bold;
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+        .secondary-btn:hover {
+            background-color: #6c757d;
+            color: white;
+        }
+
+    /* Animasyon */
+    @@keyframes scaleIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<div class="container my-5">
+    <div class="card success-card p-5 text-center">
+        <div class="mb-4">
+            <i class="fas fa-check-circle success-icon"></i>
+        </div>
+        <h2 class="text-success fw-bold mb-3">Kiralama İşleminiz Başarıyla Tamamlandı!</h2>
+        <p class="text-muted fs-5 mb-4">
+            Araç kiralama işleminiz başarıyla alındı. Keyifli bir sürüş dileriz.
+        </p>
+
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-8">
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3">Kiralama Detayları</h5>
+                    <div class="d-grid gap-3">
+                        <div class="info-list-item d-flex align-items-center">
+                            <i class="fas fa-calendar-alt"></i>
+                            <div>
+                                <strong class="d-block">Başlangıç Tarihi:</strong>
+                                <span>@ViewBag.StartDate</span>
+                            </div>
+                        </div>
+                        <div class="info-list-item d-flex align-items-center">
+                            <i class="fas fa-calendar-check"></i>
+                            <div>
+                                <strong class="d-block">Bitiş Tarihi:</strong>
+                                <span>@ViewBag.EndDate</span>
+                            </div>
+                        </div>
+                        <div class="info-list-item d-flex align-items-center">
+                            <i class="fas fa-lira-sign"></i>
+                            <div>
+                                <strong class="d-block">Toplam Ücret:</strong>
+                                <span class="fw-bold text-success">@ViewBag.TotalFee ₺</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-muted mt-2">
+            Kiralamanızı profilinizden yönetebilir, tarihleri güncelleyebilir veya iptal edebilirsiniz.
+        </p>
+
+        <div class="mt-4 d-flex justify-content-center flex-wrap gap-3">
+            <a class="btn btn-primary primary-btn" href="@Url.Action("Profile", "Customer")">
+                <i class="fas fa-user me-2"></i> Profilime Git
+            </a>
+            <a class="btn btn-outline-secondary secondary-btn" href="@Url.Action("Index", "Vehicle")">
+                <i class="fas fa-arrow-left me-2"></i> Araçlara Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

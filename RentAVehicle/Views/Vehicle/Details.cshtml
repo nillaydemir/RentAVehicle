@@ -1,0 +1,158 @@
+﻿@model RentAVehicle.Models.Vehicle
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = $"{Model.Brand} {Model.Model}";
+}
+
+<style>
+    .details-card {
+        border-radius: 1.5rem;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        background-color: #f8f9fa;
+    }
+
+    .details-image-container {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .details-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+        .details-image:hover {
+            transform: scale(1.05);
+        }
+
+    .details-body {
+        padding: 3rem;
+    }
+
+    .vehicle-title {
+        font-weight: 700;
+        color: #007bff;
+    }
+
+    .info-item {
+        margin-bottom: 1rem;
+        font-size: 1.1em;
+        color: #555;
+    }
+
+        .info-item i {
+            color: #007bff;
+            width: 25px;
+            text-align: center;
+        }
+
+    .price-badge {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: bold;
+        font-size: 1.2em;
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    }
+
+    .rent-button {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        border: none;
+        font-weight: bold;
+        padding: 0.75rem 2rem;
+        border-radius: 2rem;
+        transition: transform 0.3s ease;
+    }
+
+        .rent-button:hover {
+            transform: scale(1.03);
+        }
+
+    .login-message {
+        background-color: #e9ecef;
+        border-left: 5px solid #007bff;
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+    }
+
+    .login-link {
+        font-weight: bold;
+        text-decoration: none;
+    }
+</style>
+
+<div class="container my-5">
+    <div class="card details-card">
+        <div class="row g-0">
+            <div class="col-md-6">
+                <div class="details-image-container">
+                    <img src="@Model.ImagePath" class="details-image" alt="@Model.Brand @Model.Model" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-body details-body">
+                    <h1 class="vehicle-title mb-4">@Model.Brand @Model.Model</h1>
+                    @Html.Partial("_DefaultMessage")
+
+                    <div class="mb-4">
+                        <div class="info-item">
+                            <i class="fas fa-car-alt"></i> <strong>Plaka:</strong> @Model.PlateNumber
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-gas-pump"></i> <strong>Yakıt Tipi:</strong> @Model.FuelType
+                        </div>
+                                            </div>
+
+                    <div class="mb-4">
+                        <span class="price-badge">@Model.DailyFee ₺ / Gün</span>
+                    </div>
+
+                    <h5 class="mt-4">Araç Hakkında</h5>
+                    <p class="text-muted">@Model.Description</p>
+
+                    @if (Context.Session.GetInt32("CustomerId") != null)
+                    {
+                        <a class="btn btn-primary rent-button mt-4"
+                           asp-controller="Rental"
+                           asp-action="Create"
+                           asp-route-vehicleId="@Model.Id">
+                            <i class="fas fa-check-circle me-2"></i> Bu Aracı Kirala
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="login-message mt-4">
+                            <p class="mb-2 text-dark">
+                                <i class="fas fa-exclamation-triangle text-warning me-2"></i> Bu aracı kiralamak için giriş yapmalısınız.
+                            </p>
+                            <p class="mb-0">
+                                <a asp-controller="Customer"
+                                   asp-action="Login"
+                                   asp-route-returnUrl="@Url.Action("Details", "Vehicle", new { id = Model.Id })"
+                                   class="login-link">
+                                    Giriş yapın
+                                </a>
+                                veya
+                                <a asp-controller="Customer"
+                                   asp-action="Register"
+                                   asp-route-returnUrl="@Url.Action("Details", "Vehicle", new { id = Model.Id })"
+                                   class="login-link">
+                                    kayıt olun
+                                </a>.
+                            </p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}

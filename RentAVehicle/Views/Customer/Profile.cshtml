@@ -1,0 +1,176 @@
+﻿@model RentAVehicle.Models.Customer
+
+@{
+    ViewData["Title"] = "Profilim";
+}
+
+<style>
+    .profile-card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+
+        .profile-card:hover {
+            transform: translateY(-3px);
+        }
+
+    .info-list {
+        list-style: none;
+        padding-left: 0;
+    }
+
+        .info-list li {
+            margin-bottom: 0.75rem;
+        }
+
+        .info-list i {
+            color: #007bff;
+            width: 25px;
+            text-align: center;
+        }
+
+    /* Kiralamalar scrollable alan */
+    .rental-list {
+        max-height: 420px; /* yaklaşık 3 kart */
+        overflow-y: auto;
+        padding-right: 6px; /* scroll yazıyı kapatmasın */
+    }
+
+    .rental-card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: box-shadow 0.3s ease;
+    }
+
+        .rental-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+    .rental-image {
+        height: 120px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .status-badge {
+        font-size: 0.8rem;
+        font-weight: bold;
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+    }
+
+    .badge-active {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .badge-completed {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .manage-button {
+        background: linear-gradient(90deg, #007bff, #00c6ff);
+        border: none;
+        font-weight: bold;
+        transition: transform 0.3s ease;
+    }
+
+        .manage-button:hover {
+            transform: scale(1.05);
+        }
+</style>
+
+<div class="container my-5">
+    <h2 class="text-center mb-5 fw-bold">
+        <i class="fas fa-user-circle me-2"></i> Profilim
+    </h2>
+
+    <div class="row">
+        <!-- Sol taraf: kişisel bilgiler -->
+        <div class="col-lg-5 mb-4">
+            <div class="card profile-card p-4 h-100">
+                <div class="card-body">
+                    <h4 class="card-title fw-bold mb-4">Kişisel Bilgiler</h4>
+                    <ul class="info-list">
+                        <li><i class="fas fa-user-tag me-2"></i> <strong>Ad Soyad:</strong> @Model.FirstName @Model.LastName</li>
+                        <li><i class="fas fa-envelope me-2"></i> <strong>Email:</strong> @Model.Email</li>
+                        <li><i class="fas fa-phone-alt me-2"></i> <strong>Telefon:</strong> @Model.Phone</li>
+                        <li><i class="fas fa-id-card-alt me-2"></i> <strong>Ehliyet No:</strong> @Model.LicenceNo</li>
+                        <li><i class="fas fa-motorcycle me-2"></i> <strong>Ehliyet Tipi:</strong> @Model.LicenceType</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ taraf: kiralamalar -->
+        <div class="col-lg-7 mb-4">
+            <div class="card profile-card p-4 h-100">
+                <div class="card-body">
+                    <h4 class="card-title fw-bold mb-4">Kiralamalarım</h4>
+
+                    @if (Model.Rentals != null && Model.Rentals.Any())
+                    {
+                        <!-- Kiralamalar için scrollable container -->
+                        <div class="rental-list">
+                            @foreach (var rental in Model.Rentals.OrderByDescending(r => r.StartDate))
+                            {
+                                var status = rental.EndDate >= DateTime.Today ? "Aktif" : "Tamamlandı";
+                                var badgeClass = status == "Aktif" ? "badge-active" : "badge-completed";
+
+                                <div class="card mb-3 rental-card">
+                                    <div class="row g-0">
+                                        <div class="col-4">
+                                            <img src="@rental.Vehicle.ImagePath" class="rental-image" alt="@rental.Vehicle.Brand @rental.Vehicle.Model" />
+                                        </div>
+                                        <div class="col-8">
+                                            <div class="card-body py-3 px-4">
+                                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                                    <h6 class="mb-0 fw-bold">@rental.Vehicle.Brand @rental.Vehicle.Model</h6>
+                                                    <span class="status-badge @badgeClass">@status</span>
+                                                </div>
+                                                <p class="card-text text-muted mb-2 small">
+                                                    <i class="fas fa-calendar-alt me-1"></i>
+                                                    @rental.StartDate.ToShortDateString() - @rental.EndDate.ToShortDateString()
+                                                </p>
+                                                <p class="card-text text-muted small">
+                                                    <i class="fas fa-lira-sign me-1"></i>
+                                                    Toplam Ücret: <strong>@rental.TotalFee ₺</strong>
+                                                </p>
+
+                                                @if (rental.EndDate >= DateTime.Today)
+                                                {
+                                                    <div class="mt-3">
+                                                        <a asp-controller="Rental"
+                                                           asp-action="Manage"
+                                                           asp-route-id="@rental.Id"
+                                                           class="btn btn-primary btn-sm manage-button">
+                                                            <i class="fas fa-cog me-1"></i> Yönet
+                                                        </a>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center mt-3">
+                            <i class="fas fa-info-circle me-2"></i> Henüz bir kiralamanız bulunmamaktadır.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+}
